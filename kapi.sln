@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "kapi", "kapi\kapi.vcxproj", "{A3EF22AE-388F-4B06-969F-31C809F3775F}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "example", "example\example.vcxproj", "{3791B861-AE9D-413C-98A5-653D904B4E75}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ImGui", "ImGui", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+	ProjectSection(SolutionItems) = preProject
+		ImGui\imconfig.h = ImGui\imconfig.h
+		ImGui\imgui.cpp = ImGui\imgui.cpp
+		ImGui\imgui.h = ImGui\imgui.h
+		ImGui\imgui_draw.cpp = ImGui\imgui_draw.cpp
+		ImGui\imgui_internal.h = ImGui\imgui_internal.h
+		ImGui\imgui_stdlib.cpp = ImGui\imgui_stdlib.cpp
+		ImGui\imgui_stdlib.h = ImGui\imgui_stdlib.h
+		ImGui\imgui_tables.cpp = ImGui\imgui_tables.cpp
+		ImGui\imgui_widgets.cpp = ImGui\imgui_widgets.cpp
+		ImGui\imstb_rectpack.h = ImGui\imstb_rectpack.h
+		ImGui\imstb_textedit.h = ImGui\imstb_textedit.h
+		ImGui\imstb_truetype.h = ImGui\imstb_truetype.h
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Debug|x64.ActiveCfg = Debug|x64
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Debug|x64.Build.0 = Debug|x64
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Debug|x86.ActiveCfg = Debug|Win32
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Debug|x86.Build.0 = Debug|Win32
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Release|x64.ActiveCfg = Release|x64
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Release|x64.Build.0 = Release|x64
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Release|x86.ActiveCfg = Release|Win32
+		{A3EF22AE-388F-4B06-969F-31C809F3775F}.Release|x86.Build.0 = Release|Win32
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Debug|x64.ActiveCfg = Debug|x64
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Debug|x64.Build.0 = Debug|x64
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Debug|x86.ActiveCfg = Debug|Win32
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Debug|x86.Build.0 = Debug|Win32
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Release|x64.ActiveCfg = Release|x64
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Release|x64.Build.0 = Release|x64
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Release|x86.ActiveCfg = Release|Win32
+		{3791B861-AE9D-413C-98A5-653D904B4E75}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C1849FF6-6469-4CA3-8466-18B07C7AED18}
+	EndGlobalSection
+EndGlobal

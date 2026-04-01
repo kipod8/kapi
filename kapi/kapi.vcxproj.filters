@@ -1,0 +1,80 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="CCAPI">
+      <UniqueIdentifier>{6f41d234-6aa7-4437-ac41-3fda227a9043}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="PS3MAPI">
+      <UniqueIdentifier>{90e7d091-d92b-4ae3-9c5b-186f8fae4dbf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="TMAPI">
+      <UniqueIdentifier>{cb496e32-c98d-40a5-a31b-e59e9fd2fadc}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="CCAPI\ccapi.cpp">
+      <Filter>CCAPI</Filter>
+    </ClCompile>
+    <ClCompile Include="CCAPI\fmtccapi.cpp">
+      <Filter>CCAPI</Filter>
+    </ClCompile>
+    <ClCompile Include="PS3MAPI\ps3mapi.cpp">
+      <Filter>PS3MAPI</Filter>
+    </ClCompile>
+    <ClCompile Include="TMAPI\sntmapi.cpp">
+      <Filter>TMAPI</Filter>
+    </ClCompile>
+    <ClCompile Include="TMAPI\tmapi.cpp">
+      <Filter>TMAPI</Filter>
+    </ClCompile>
+    <ClCompile Include="helpers.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="kapi.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="CCAPI\ccapi.h">
+      <Filter>CCAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="CCAPI\ccapi_types.h">
+      <Filter>CCAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="CCAPI\fmtccapi.h">
+      <Filter>CCAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="PS3MAPI\ps3mapi.h">
+      <Filter>PS3MAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="PS3MAPI\ps3mapi_types.h">
+      <Filter>PS3MAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="PS3MAPI\socket.h">
+      <Filter>PS3MAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="TMAPI\sntmapi.h">
+      <Filter>TMAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="TMAPI\tmapi.h">
+      <Filter>TMAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="TMAPI\tmapi_types.h">
+      <Filter>TMAPI</Filter>
+    </ClInclude>
+    <ClInclude Include="helpers.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="kapi.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
