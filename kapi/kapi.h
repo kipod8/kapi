@@ -11,8 +11,6 @@
 #include "CCAPI/ccapi.h"
 #include "CCAPI/ccapi_types.h"
 
-#include "imgui.h"
-
 // tmapi: tid, pid, dll path
 // ps3mapi: context struct (ip, port, pid, ctrl, data)
 // ccapi: ip, pid, dll path
@@ -45,7 +43,6 @@ public:
 		soft	= 0,
 		hard	= 1,
 		quickTM	= 2
-
 	};
 
 public:
@@ -54,6 +51,7 @@ public:
 	static int getAPI();
 	static void setDLLPath(const std::string& path);
 	static bool init();
+	static bool easyInit();
 	static void setTmapi(const uint32_t tid);
 	static void setPs3mapi(const std::string& ip, const uint16_t port);
 	static void setPs3mapi(const std::string& ip);
@@ -61,6 +59,7 @@ public:
 	static std::filesystem::path getCcapiPath();
 	
 	
+
 	// ---- Connection ---- //
 	static class connection
 	{
@@ -76,6 +75,7 @@ public:
 		static void resetPs3mapiState();
 		static void resetCcapiState();
 		static bool showConnectionPopup(bool* p_open, bool dockable);
+		static bool quickConnect(bool reloadState = true);
 	private:
 		inline static bool connected = false;
 		inline static const wchar_t* regPath = L"Software\\kapi";
@@ -89,9 +89,11 @@ public:
 	// ---- Information ---- //
 	static std::string getFirmware();
 
+
 	// ---- Commands ---- //
 	static void shutdown();
 	static void reset(resetType);
+
 
 	// ---- Memory ---- //
 	static void getMemory(uint64_t address, void* buffer, uint32_t size);
@@ -116,8 +118,8 @@ public:
 		static std::string readString(uint64_t address);
 		static void writeString(uint64_t address, const std::string& input);
 
-		static std::string readUtf16String(uint64_t address);
-		static void writeUtf16String(uint64_t address, const std::string& input, bool nullTerminate);
+		static std::string readAsc16String(uint64_t address);
+		static void writeAsc16String(uint64_t address, const std::string& input, bool nullTerminate = true);
 
 		static void enableRPC(uint64_t address, bool clearBuffer);
 		static int call(uint64_t funcAddr, const std::vector<param>& parameters);
@@ -130,136 +132,49 @@ public:
 			return static_cast<uint16_t>(1) == 0x0100 ? false : true;
 		}
 
-		template<typename T> static inline T reverseEndianness(T value)
-		{
-			if constexpr (std::is_integral_v<T>)
-			{
-				if constexpr (sizeof(T) == 2) return _byteswap_ushort(value);
-				else if constexpr (sizeof(T) == 4) return _byteswap_ulong(value);
-				else if constexpr (sizeof(T) == 8) return _byteswap_uint64(value);
-			}
-			else if constexpr (std::is_floating_point_v<T>)
-			{
-				if constexpr (sizeof(T) == 4)
-				{
-					uint32_t* ptr = reinterpret_cast<uint32_t*>(&value);
-					*ptr = _byteswap_ulong(*ptr);
-					return value;
-				}
-				else if constexpr (sizeof(T) == 8)
-				{
-					uint64_t* ptr = reinterpret_cast<uint64_t*>(&value);
-					*ptr = _byteswap_ulong(*ptr);
-					return value;
-				}
-			}
+		template<typename T> static inline T reverseEndianness(T value);
 
-			return value;
-		}
+		template<typename T> static T read(uint64_t address);
+		template<typename T> static void write(uint64_t address, T input);
 
-		template<typename T> static T read(uint64_t address)
-		{
-			T value{};
-			kapi::getMemory(address, &value, sizeof(T));
+		template<typename T> static void readArray(uint64_t address, T* output, size_t count);
+		template<typename T> static void writeArray(uint64_t address, const T* input, size_t count);
+		template<typename T, size_t N> static void readArray(uint64_t address, std::array<T, N>& output);
+		template<typename T, size_t N> static void writeArray(uint64_t address, const std::array<T, N>& input);
 
-			if (kapi::memory::isLittleEndian())
-			{
-				value = kapi::memory::reverseEndianness(value);
-			}
-			return value;
-		}
-		template<typename T> static void write(uint64_t address, const T& input)
-		{
-			T value = input;
-
-			if (kapi::memory::isLittleEndian())
-			{
-				value = kapi::memory::reverseEndianness(value);
-			}
-
-			kapi::setMemory(address, &value, sizeof(T));
-		}
-
-		template<typename T> static void readArray(uint64_t address, T* output, size_t count)
-		{
-			if (output != nullptr && count != 0)
-			{
-				size_t size = sizeof(T) * count;
-				std::memset(output, 0, size);
-				kapi::getMemory(address, output, size);
-
-				if (kapi::memory::isLittleEndian())
-				{
-					for (size_t i = 0; i < count; ++i) 
-					{
-						output[i] = kapi::memory::reverseEndianness(output[i]);
-					}
-				}
-			}
-		}
-		template<typename T> static void writeArray(uint64_t address, const T* input, size_t count)
-		{
-			if (input != nullptr && count != 0)
-			{
-				if (kapi::memory::isLittleEndian())
-				{
-					std::vector<T> buffer(input, input + count);
-					
-					for (size_t i = 0; i < count; ++i) 
-					{
-						buffer[i] = kapi::memory::reverseEndianness(input[i]);
-					}
-
-					kapi::setMemory(address, buffer.data(), sizeof(T) * count);
-					return;
-				}
-				
-				kapi::setMemory(address, input, sizeof(T) * count);
-			}
-		}
-
-		template<typename T, size_t N> static void readArray(uint64_t address, std::array<T, N>& output)
-		{
-			kapi::memory::readArray(address, output.data(), N);
-		}
-		template<typename T, size_t N> static void writeArray(uint64_t address, const std::array<T, N>& input)
-		{
-			kapi::memory::writeArray(address, input.data(), N);
-		}
-
-		template<typename T> static std::vector<T> readVector(uint64_t address, size_t count)
-		{
-			std::vector<T> vec(count);
-
-			if (count > 0)
-			{
-				kapi::getMemory(address, vec.data(), sizeof(T) * count);
-
-				if (kapi::memory::isLittleEndian())
-				{
-					for (auto& value : vec)	value = kapi::memory::reverseEndianness(value);
-				}
-
-				return vec;
-			}
-
-			return vec;
-		}
-		template<typename T> static void writeVector(uint64_t address, const std::vector<T>& input)
-		{
-			if (!input.empty())
-			{
-				std::vector<T> vec = input;
-
-				if (kapi::memory::isLittleEndian())
-				{
-					for (auto& value : vec) value = kapi::memory::reverseEndianness(value);
-				}
-
-				kapi::setMemory(address, input.data(), sizeof(T) * input.size());
-			}
-		}
+		template<typename T> static std::vector<T> readVector(uint64_t address, size_t count);
+		template<typename T> static void writeVector(uint64_t address, const std::vector<T>& input);
 	};
+
+
+
+	static class local
+	{
+	public:
+		static std::string readString(const std::vector<uint8_t>& bytes, size_t offset);
+		static void writeString(std::vector<uint8_t>& bytes, size_t offset, const std::string& input);
+
+		static std::string readAsc16String(const std::vector<uint8_t>& bytes, size_t offset, bool handleEndianness = true);
+		static void writeAsc16String(std::vector<uint8_t>& bytes, size_t offset, const std::string& input, bool nullTerminate = true, bool handleEndianness = true);
+
+		static std::string readHexString(const std::vector<uint8_t>& bytes, size_t offset, int length);
+		static void writeHexString(std::vector<uint8_t>& bytes, size_t offset, const std::string& input);
+
+		template<typename T> static T read(const std::vector<uint8_t>& bytes, size_t offset, bool handleEndianness = true);
+		template<typename T> static void write(std::vector<uint8_t>& bytes, size_t offset, T input, bool handleEndianness = true);
+
+		template<typename T> static void readArray(const std::vector<uint8_t>& bytes, size_t offset, T* output, size_t count, bool handleEndianness = true);
+		template<typename T> static void writeArray(std::vector<uint8_t>& bytes, size_t offset, const T* input, size_t count, bool handleEndianness = true);
+		template<typename T, size_t N> static void readArray(const std::vector<uint8_t>& bytes, size_t offset, std::array<T, N>& output, bool handleEndianness = true);
+		template<typename T, size_t N> static void writeArray(std::vector<uint8_t>& bytes, size_t offset, std::array<T, N>& input, bool handleEndianness = true);
+
+		template<typename T> static std::vector<T> readVector(const std::vector<uint8_t>& bytes, size_t offset, size_t count, bool handleEndianness = true);
+		template<typename T> static void writeVector(std::vector<uint8_t>& bytes, size_t offset, const std::vector<T>& vec, bool handleEndianness = true);
+	};
+
+	using con = connection;
+	using mem = memory;
+	using loc = local;
 	
 private:
 	inline static int apiNum = 0;
@@ -274,3 +189,5 @@ private:
 	inline static std::string ccapiIp;
 	inline static std::string ccapiPath;
 };
+
+#include "kapi.tpp"

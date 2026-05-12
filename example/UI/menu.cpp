@@ -98,16 +98,16 @@ namespace menu
 			ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.50f);
 			ImGui::InputText("UTF16", cvars::utf16Buffer, sizeof(cvars::utf16Buffer));
 			ImGui::SameLine(buttonOffset);
-			if (ImGui::Button("Read##utf16Test", ImVec2(50, 0)))
+			if (ImGui::Button("Read##asc16Test", ImVec2(50, 0)))
 			{
-				std::string result = kapi::memory::readUtf16String(cvars::memAddr);
+				std::string result = kapi::memory::readAsc16String(cvars::memAddr);
 				//strncpy_s(cvars::utf16Buffer, result.c_str(), sizeof(cvars::utf16Buffer));
 				strncpy_s(cvars::utf16Buffer, sizeof(cvars::utf16Buffer), result.c_str(), _TRUNCATE);
 			}
 			ImGui::SameLine();
-			if (ImGui::Button("Write##utf16Test", ImVec2(50, 0)))
+			if (ImGui::Button("Write##asc16Test", ImVec2(50, 0)))
 			{
-				kapi::memory::writeUtf16String(cvars::memAddr, std::string(cvars::utf16Buffer), true);
+				kapi::memory::writeAsc16String(cvars::memAddr, std::string(cvars::utf16Buffer), true);
 			}
 			ImGui::NewLine();
 
@@ -121,8 +121,15 @@ namespace menu
 			}
 
 			ImGui::SameLine();
-			ImGui::SetCursorPosX(max.x - 80);
-			if (ImGui::Button("Connect", ImVec2(80, 0)))
+			ImGui::SetCursorPosX(max.x - 110 * 2 - ImGui::GetStyle().ItemSpacing.x);
+
+			if (ImGui::Button("Quick Connect", ImVec2(110, 0)))
+			{
+				kapi::connection::quickConnect();
+			}
+			
+			ImGui::SameLine();
+			if (ImGui::Button("Connect", ImVec2(110, 0)))
 			{
 				cvars::openConnectWindow = true;
 			}

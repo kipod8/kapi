@@ -10,7 +10,7 @@ namespace ccapi
 {
 	bool initialize(const std::string& ccapiPath)
 	{
-		std::wstring wCcapiPath = helpers::utf8ToWstring(ccapiPath);
+		std::wstring wCcapiPath = kapi_helpers::utf8ToWstring(ccapiPath);
 		return fmtccapi::load(wCcapiPath);
 	}
 	bool getLibraryState()

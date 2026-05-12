@@ -78,6 +78,26 @@ bool kapi::init()
 	}
 }
 
+bool kapi::easyInit()
+{
+	switch (kapi::apiNum)
+	{
+	case kapi::none:
+		return kapi::init();
+	case kapi::tmapi:
+		return kapi::init();
+	case kapi::ps3mapi:
+		return kapi::init();
+	case kapi::ccapi:
+		if (kapi::ccapiPath.empty())
+		{
+			kapi::setDLLPath(kapi_helpers::pathToUtf8(getCcapiPath()));
+		}
+		return kapi::init();
+		break;
+	}
+}
+
 void kapi::setTmapi(const uint32_t tid)
 {
 	kapi::tmapiTid = tid;
@@ -282,7 +302,7 @@ void kapi::connection::saveState(bool saveAPI)
 		case kapi::tmapi:
 		{
 			RegSetValueExW(hKey, L"tmapiTid", 0, REG_DWORD, (BYTE*)&kapi::tmapiTid, sizeof(kapi::tmapiTid));
-			std::wstring wPath = helpers::utf8ToWstring(kapi::tmapiPath);
+			std::wstring wPath = kapi_helpers::utf8ToWstring(kapi::tmapiPath);
 			RegSetValueExW(hKey, L"tmapiPath", 0, REG_SZ, (BYTE*)wPath.c_str(), (DWORD)((wPath.size() + 1) * sizeof(wchar_t)));
 			break;
 		}
@@ -295,7 +315,7 @@ void kapi::connection::saveState(bool saveAPI)
 		case kapi::ccapi:
 		{
 			RegSetValueExW(hKey, L"ccapiIp", 0, REG_DWORD, (BYTE*)&kapi::ccapiIp, sizeof(kapi::ccapiIp));
-			std::wstring wPath = helpers::utf8ToWstring(kapi::ccapiPath);
+			std::wstring wPath = kapi_helpers::utf8ToWstring(kapi::ccapiPath);
 			RegSetValueExW(hKey, L"ccapiPath", 0, REG_SZ, (BYTE*)wPath.c_str(), (DWORD)((wPath.size() + 1) * sizeof(wchar_t)));
 			break;
 		}
@@ -332,7 +352,7 @@ void kapi::connection::loadState(bool loadAPI)
 			size = sizeof(buffer);
 			if (RegGetValueW(hKey, nullptr, L"tmapiPath", RRF_RT_REG_SZ, nullptr, buffer, &size) == ERROR_SUCCESS)
 			{
-				kapi::tmapiPath = helpers::wstringToUtf8(buffer);
+				kapi::tmapiPath = kapi_helpers::wstringToUtf8(buffer);
 			}
 			break;
 		}
@@ -352,7 +372,7 @@ void kapi::connection::loadState(bool loadAPI)
 			size = sizeof(buffer);
 			if (RegGetValueW(hKey, nullptr, L"ccapiPath", RRF_RT_REG_SZ, nullptr, buffer, &size) == ERROR_SUCCESS)
 			{
-				kapi::ccapiPath = helpers::wstringToUtf8(buffer);
+				kapi::ccapiPath = kapi_helpers::wstringToUtf8(buffer);
 			}
 			break;
 		}
@@ -373,13 +393,13 @@ void kapi::connection::resetPs3mapiState()
 }
 void kapi::connection::resetCcapiState()
 {
-	kapi::ccapiPath = helpers::pathToUtf8(kapi::getCcapiPath());
+	kapi::ccapiPath = kapi_helpers::pathToUtf8(kapi::getCcapiPath());
 }
 
 bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 {
 	ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize;
-	if (!dockable) 
+	if (!dockable)
 	{
 		windowFlags |= ImGuiWindowFlags_NoDocking;
 	}
@@ -394,38 +414,38 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 	static bool ps3mapiLoaded = false;
 	static bool ccapiLoaded = false;
 
-	if (firstFrame)
-	{
-		state = general;
-		switchLabel = "Advanced";
-		kapi::connection::loadState(true);
-		selectedAPI = kapi::apiNum;
-		switch (selectedAPI)
-		{
-		case kapi::none:
-			break;
-		case kapi::tmapi:
-			break;
-		case kapi::ps3mapi:
-			strncpy_s(ipAddr, kapi::ps3mapiCtx.ip.c_str(), sizeof(ipAddr));
-			break;
-		case kapi::ccapi:
-			strncpy_s(ipAddr, kapi::ccapiIp.c_str(), sizeof(ipAddr));
-			break;
-		}
-
-		ImVec2 windowSize(300, 185);
-		ImVec2 parentPos = ImGui::GetWindowPos();
-		ImVec2 parentSize = ImGui::GetWindowSize();
-		ImVec2 center = ImVec2(parentPos.x + parentSize.x * 0.5f, parentPos.y + parentSize.y * 0.5f);
-		ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-		ImGui::SetNextWindowSize(windowSize, ImGuiCond_Appearing);
-	}
-
 
 	bool open = false;
 	if (ImGui::BeginPopupModal("Connect", p_open, windowFlags))
 	{
+		if (firstFrame)
+		{
+			state = general;
+			switchLabel = "Advanced";
+			kapi::connection::loadState(true);
+			selectedAPI = kapi::apiNum;
+			switch (selectedAPI)
+			{
+			case kapi::none:
+				break;
+			case kapi::tmapi:
+				break;
+			case kapi::ps3mapi:
+				strncpy_s(ipAddr, kapi::ps3mapiCtx.ip.c_str(), sizeof(ipAddr));
+				break;
+			case kapi::ccapi:
+				strncpy_s(ipAddr, kapi::ccapiIp.c_str(), sizeof(ipAddr));
+				break;
+			}
+
+			ImVec2 windowSize(300, 185);
+			ImVec2 parentPos = ImGui::GetWindowPos();
+			ImVec2 parentSize = ImGui::GetWindowSize();
+			ImVec2 center = ImVec2(parentPos.x + parentSize.x * 0.5f, parentPos.y + parentSize.y * 0.5f);
+			ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+			ImGui::SetNextWindowSize(windowSize, ImGuiCond_Appearing);
+		}
+
 		open = true;
 		ImVec2 windowSize = ImGui::GetContentRegionMax();
 		ImVec2 spacing = ImGui::GetStyle().ItemSpacing;
@@ -470,12 +490,12 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 			{
 				state = general;
 				switchLabel = "Advanced";
-			}			
+			}
 		}
 
 		float tmapiWidth = ImGui::CalcTextSize("TMAPI").x + ImGui::GetFrameHeight();
 		float ps3mapiWidth = ImGui::CalcTextSize("PS3MAPI").x + ImGui::GetFrameHeight();
-		float ccapiWidth = ImGui::CalcTextSize("CCAPI").x + ImGui::GetFrameHeight();		
+		float ccapiWidth = ImGui::CalcTextSize("CCAPI").x + ImGui::GetFrameHeight();
 		float totalWidth = tmapiWidth + ps3mapiWidth + ccapiWidth + spacing.x * 2;
 
 		ImGui::SetCursorPosX((windowSize.x - totalWidth) * 0.5f);
@@ -564,20 +584,20 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 				ImGui::SetCursorPosY(ImGui::GetContentRegionMax().y - ImGui::GetFrameHeightWithSpacing() - ImGui::CalcTextSize("IP Address").y);
 				ImGui::Text("IP Address");
 				ImGui::SetNextItemWidth(ipWidth);
-				ImGui::InputText("##IP", ipAddr, sizeof(ipAddr), ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_CallbackEdit, helpers::IpInputCallback);
+				ImGui::InputText("##IP", ipAddr, sizeof(ipAddr), ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_CallbackEdit, kapi_helpers::IpInputCallback);
 			}
 			else
 			{
 				ImGui::SetCursorPosY(ImGui::GetContentRegionMax().y - ImGui::GetFrameHeightWithSpacing());
 			}
-			*/			
-			
+			*/
+
 			ImGui::SetCursorPosY(windowSize.y - (ImGui::GetFrameHeightWithSpacing()) - ipHeight);
 			if (showIp)
 			{
 				ImGui::Text("IP Address");
 				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-				ImGui::InputText("##IP", ipAddr, sizeof(ipAddr), ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_CallbackEdit, helpers::IpInputCallback);
+				ImGui::InputText("##IP", ipAddr, sizeof(ipAddr), ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_CallbackEdit, kapi_helpers::IpInputCallback);
 			}
 			else
 			{
@@ -621,7 +641,7 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 			{
 				ImGui::Text("IP Address");
 				ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
-				ImGui::InputText("##IP", ipAddr, sizeof(ipAddr), ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_CallbackEdit, helpers::IpInputCallback);
+				ImGui::InputText("##IP", ipAddr, sizeof(ipAddr), ImGuiInputTextFlags_CharsDecimal | ImGuiInputTextFlags_CallbackEdit, kapi_helpers::IpInputCallback);
 			}
 
 			break;
@@ -630,23 +650,7 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 
 		if (ImGui::Button("Connect", ImVec2(buttonWidth, 0)))
 		{
-			switch (selectedAPI)
-			{
-			case kapi::none:
-				break;
-			case kapi::tmapi:
-				kapi::init();
-				break;
-			case kapi::ps3mapi:
-				break;
-			case kapi::ccapi:
-				if (kapi::ccapiPath.empty())
-				{
-					kapi::setDLLPath(helpers::pathToUtf8(getCcapiPath()));
-				}
-				kapi::init();
-				break;
-			}
+			kapi::easyInit();
 			kapi::connection::connect();
 		}
 		ImGui::SameLine();
@@ -656,6 +660,7 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 			{
 				*p_open = false;
 				ImGui::EndPopup();
+				kapi::connection::saveState(true);
 				return true;
 			}
 		}
@@ -665,6 +670,38 @@ bool kapi::connection::showConnectionPopup(bool* p_open, bool dockable)
 	}
 
 	return open;
+}
+
+bool kapi::connection::quickConnect(bool reloadState)
+{
+	if (reloadState)
+	{
+		kapi::connection::loadState(true);
+	}
+
+	if (!kapi::easyInit())
+	{
+		std::cerr << "Quick Connect - easyInit failed\n";
+		return false;
+	}
+	if (!kapi::connection::connect())
+	{
+		std::cerr << "Quick Connect - could not establish connection\n";
+		return false;
+	}
+
+
+	for (int i = 0; i < 10; ++i)
+	{
+		std::this_thread::sleep_for(std::chrono::milliseconds(50));
+		if (kapi::connection::attachProcess())
+		{
+			return true;
+		}
+	}
+
+	std::cerr << "Quick Connect - could not attach to game\n";
+	return false;
 }
 
 
@@ -984,7 +1021,7 @@ void kapi::memory::writeString(uint64_t address, const std::string& input)
 	setMemory(address, input.c_str(), (input.size() + 1));
 }
 
-std::string kapi::memory::readUtf16String(uint64_t address)
+std::string kapi::memory::readAsc16String(uint64_t address)
 {
 	constexpr uint32_t maxSize = 0x1000;
 	uint8_t buffer[maxSize];
@@ -1010,7 +1047,7 @@ std::string kapi::memory::readUtf16String(uint64_t address)
 
 	return result;
 }
-void kapi::memory::writeUtf16String(uint64_t address, const std::string& input, bool nullTerminate)
+void kapi::memory::writeAsc16String(uint64_t address, const std::string& input, bool nullTerminate)
 {
 	std::vector<uint8_t> buffer;
 	buffer.reserve(input.size() * 2 + (nullTerminate ? 2 : 0));
@@ -1096,30 +1133,30 @@ int kapi::memory::call(uint64_t funcAddr, const std::vector<param>& parameters)
 		const auto& p = parameters[i];
 
 		std::visit([&](auto&& arg)
-		{
-			using T = std::decay_t<decltype(arg)>;
-			if constexpr (std::is_same_v<T, int32_t> || std::is_same_v<T, uint32_t>)
 			{
-				uint32_t addr = 0x10050000 + (i + num2) * 4;
-				kapi::memory::write(addr, arg);
-			}
-			else if constexpr (std::is_same_v<T, float>)
-			{
-				num2 += 1;
-				uint32_t addr = 0x10050024 + (num2 - 1) * 4;
-				kapi::memory::write(addr, arg);
-			}
-			else if constexpr (std::is_same_v<T, std::string>)
-			{
-				uint32_t strAddr = 0x10050054 + i * 1024;
-				kapi::memory::writeBytes(strAddr, std::vector<uint8_t>(arg.begin(), arg.end()));
-				uint32_t paramAddr = 0x10050000 + (i + num2) * 4;
-				kapi::memory::write(paramAddr, strAddr);
-			}
-		}, p);
+				using T = std::decay_t<decltype(arg)>;
+				if constexpr (std::is_same_v<T, int32_t> || std::is_same_v<T, uint32_t>)
+				{
+					uint32_t addr = 0x10050000 + (i + num2) * 4;
+					kapi::memory::write(addr, arg);
+				}
+				else if constexpr (std::is_same_v<T, float>)
+				{
+					num2 += 1;
+					uint32_t addr = 0x10050024 + (num2 - 1) * 4;
+					kapi::memory::write(addr, arg);
+				}
+				else if constexpr (std::is_same_v<T, std::string>)
+				{
+					uint32_t strAddr = 0x10050054 + i * 1024;
+					kapi::memory::writeString(strAddr, arg);
+					uint32_t paramAddr = 0x10050000 + (i + num2) * 4;
+					kapi::memory::write(paramAddr, strAddr);
+				}
+			}, p);
 	}
 
-	kapi::memory::write(0x1005004C, funcAddr);
+	kapi::memory::write(0x10050048, funcAddr);
 	std::this_thread::sleep_for(std::chrono::milliseconds(20));
 	return kapi::memory::read<int32_t>(0x10050050);
 }
@@ -1155,4 +1192,171 @@ uint64_t kapi::memory::scan(uint64_t address, const std::vector<uint8_t>& patter
 	}
 
 	return 0;
+}
+
+
+
+//			   //
+// Local Class //
+//			   //
+std::string kapi::local::readString(const std::vector<uint8_t>& bytes, size_t offset)
+{
+	if (offset >= bytes.size())
+	{
+		return {};
+	}
+
+	std::string result;
+
+	while (offset < bytes.size())
+	{
+		uint8_t byte = bytes[offset++];
+
+		if (byte == 0)
+		{
+			break;
+		}
+
+		result += static_cast<char>(byte);
+	}
+
+	return result;
+}
+void kapi::local::writeString(std::vector<uint8_t>& bytes, size_t offset, const std::string& input)
+{
+	size_t size = input.size() + 1;
+
+	if (offset + size > bytes.size())
+	{
+		std::cerr << "kapi::local - writeString out of bounds\n";
+		return;
+	}
+
+	std::memcpy(bytes.data() + offset, input.data(), input.size());
+	bytes[offset + input.size()] = 0;
+}
+
+std::string kapi::local::readAsc16String(const std::vector<uint8_t>& bytes, size_t offset, bool handleEndianness)
+{
+	constexpr uint32_t maxSize = 0x1000;
+	uint8_t buffer[maxSize];
+	size_t end = maxSize;
+
+	if (offset + maxSize > bytes.size()) {
+		std::cerr << "kapi::local - readUtf16String out of bounds\n";
+		return "";
+	}
+
+	std::memcpy(buffer, bytes.data() + offset, maxSize);
+
+	for (size_t i = 0; i + 1 < maxSize; i += 2)
+	{
+		if (buffer[i] == 0 && buffer[i + 1] == 0)
+		{
+			end = i;
+			break;
+		}
+	}
+
+	std::string result;
+	result.reserve(end / 2);
+
+	for (size_t i = 0; i < end; i += 2)
+	{
+		uint16_t utf16_char = (buffer[i] << 8) | buffer[i + 1];
+
+		if (handleEndianness && kapi::memory::isLittleEndian())
+		{
+			utf16_char = kapi::memory::reverseEndianness(utf16_char);
+		}
+
+		result.push_back(static_cast<char>(utf16_char));
+	}
+
+	return result;
+}
+void kapi::local::writeAsc16String(std::vector<uint8_t>& bytes, size_t offset, const std::string& input, bool nullTerminate, bool handleEndianness)
+{
+	size_t size = (input.size()) * sizeof(uint16_t);
+	if (nullTerminate) size += sizeof(uint16_t);
+
+	if (offset + size > bytes.size())
+	{
+		std::cerr << "kapi::local - writeUtf16String out of bounds\n";
+		return;
+	}
+
+	bool swapE = handleEndianness && kapi::memory::isLittleEndian();
+	uint8_t* dest = bytes.data() + offset;
+
+	for (size_t i = 0; i < input.size(); ++i)
+	{
+		uint16_t utf16_char = static_cast<uint8_t>(input[i]);
+
+		if (swapE)
+		{
+			utf16_char = kapi::memory::reverseEndianness(utf16_char);
+		}
+
+		std::memcpy(dest + i * 2, &utf16_char, sizeof(uint16_t));
+	}
+
+	if (nullTerminate)
+	{
+		uint16_t nullTerminator = 0;
+		std::memcpy(dest + input.size() * 2, &nullTerminator, sizeof(uint16_t));
+	}
+}
+
+std::string kapi::local::readHexString(const std::vector<uint8_t>& bytes, size_t offset, int length)
+{
+	if (offset + length > bytes.size())
+	{
+		std::cerr << "kapi::local - readHexString out of bounds\n";
+		return "";
+	}
+
+	std::vector<unsigned char> buffer(length);
+	std::memcpy(buffer.data(), bytes.data() + offset, length);
+
+	std::ostringstream oss;
+	oss << std::hex << std::uppercase;
+	for (auto byte : buffer)
+	{
+		oss << std::setw(2) << std::setfill('0') << static_cast<int>(byte);
+	}
+
+	return oss.str();
+}
+void kapi::local::writeHexString(std::vector<uint8_t>& bytes, size_t offset, const std::string& input)
+{
+	if (input.size() % 2 != 0)
+	{
+		throw std::invalid_argument("kapi::local - Hex string length must be even");
+	}
+
+	size_t count = input.size() / 2;
+
+	if (offset + count > bytes.size())
+	{
+		throw std::out_of_range("kapi::local - writeHexString out of bounds");
+	}
+
+	auto hexChar = [](char c) -> uint8_t
+		{
+			c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+
+			if ('0' <= c && c <= '9') return c - '0';
+			if ('A' <= c && c <= 'F') return 10 + (c - 'A');
+
+			throw std::invalid_argument("kapi::local - Invalid hex character");
+		};
+
+	for (size_t i = 0; i < count; ++i)
+	{
+		uint8_t first = hexChar(input[i * 2]);
+		uint8_t second = hexChar(input[i * 2 + 1]);
+
+		bytes[offset + i] = (first << 4) | second;
+	}
 }

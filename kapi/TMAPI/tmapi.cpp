@@ -9,7 +9,7 @@ namespace tmapi
 {
 	int initialize(const std::string tmPath)
 	{
-		std::wstring wTmPath = helpers::utf8ToWstring(tmPath);
+		std::wstring wTmPath = kapi_helpers::utf8ToWstring(tmPath);
 		if (!sntmapi::load(wTmPath))
 		{
 			return -1000;

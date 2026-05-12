@@ -40,6 +40,9 @@
     <ClInclude Include="TMAPI\tmapi.h" />
     <ClInclude Include="TMAPI\tmapi_types.h" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="kapi.tpp" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>

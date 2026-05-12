@@ -4,7 +4,7 @@
 
 #include "helpers.h"
 
-namespace helpers
+namespace kapi_helpers
 {
 	std::string wstringToUtf8(const std::wstring& wstr)
 	{
